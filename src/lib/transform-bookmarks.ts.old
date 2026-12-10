@@ -1,0 +1,40 @@
+// src/lib/transform-bookmarks.ts
+import { BookmarkNode } from '@/types/bookmark'
+
+// Сырой тип: строка (URL), Map или обычный объект
+type RawValue = string | Map<string, any> | { [key: string]: any }
+
+export function transformBookmarks(rawData: Map<string, any> | { [key: string]: any }): BookmarkNode[] {
+  const result: BookmarkNode[] = []
+
+  // Универсальный обход: если Map — используем forEach, если объект — for...in
+  const entries: [string, RawValue][] = []
+
+  if (rawData instanceof Map) {
+    rawData.forEach((value, key) => entries.push([key, value]))
+  } else {
+    for (const key in rawData) {
+      if (Object.prototype.hasOwnProperty.call(rawData, key)) {
+        entries.push([key, rawData[key]])
+      }
+    }
+  }
+
+  for (const [key, value] of entries) {
+    const id = crypto.randomUUID()
+
+    if (typeof value === 'string') {
+      result.push({ type: 'link', id, title: key, url: value })
+    } else if (value instanceof Map || (typeof value === 'object' && value !== null)) {
+      // Это папка. Рекурсивно обходим её содержимое
+      result.push({
+        type: 'folder',
+        id,
+        title: key,
+        children: transformBookmarks(value), // ← рекурсивный вызов самой себя
+      })
+    }
+  }
+
+  return result
+}
