@@ -39,8 +39,8 @@ export function findFoldersContaining(nodes: BookmarkNode[], linkId: string): st
 export type FlatFolder = { id: string; title: string; path: string[] }
 
 export function flattenFolders(
-  nodes: BookmarkNode[], 
-  path: string[] = [], 
+  nodes: BookmarkNode[],
+  path: string[] = [],
   excludeFolderId?: string
 ): FlatFolder[] {
   const result: FlatFolder[] = []
@@ -186,27 +186,22 @@ export function extractAllLinks(nodes: BookmarkNode[]): BookmarkLink[] {
 
 // Группирует массив ссылок по доменам и создает структуру Сайты -> Домен -> Ссылки
 export function groupLinksByDomain(
-  allLinks: BookmarkNode[], 
-  sitesName: string, 
+  allLinks: BookmarkNode[],
+  sitesName: string,
   otherSitesName: string
 ): BookmarkNode {
   const domainMap = new Map<string, BookmarkNode[]>()
 
   for (const link of allLinks) {
-    if (link.type !== 'link') continue; 
-
-    // 👇 Используем переданное имя
+    if (link.type !== 'link') continue;
     const domain = extractDomain(link.url) || otherSitesName
-    
     if (!domainMap.has(domain)) {
       domainMap.set(domain, [])
     }
-    
     const newLink = {
       ...link,
       id: crypto.randomUUID(),
     }
-    
     domainMap.get(domain)!.push(newLink)
   }
 
@@ -271,7 +266,7 @@ export function syncWithSitesFolder(nodes: BookmarkNode[]): BookmarkNode[] {
           // Если URL ссылки есть в списке "Сайтов", оставляем, иначе удаляем (возвращаем null)
           return validUrls.has(node.url) ? node : null
         }
-        
+
         // Если это папка, рекурсивно чистим её детей
         return {
           ...node,

@@ -22,7 +22,6 @@ export default function ListItem({ children, isActive, onClick, onEdit, onDelete
     <li className={`group flex items-center rounded transition-colors ${isActive ? 'bg-accent-bg' : 'hover:bg-surface-hover'
       } ${className}`}>
 
-      {/* 👇 py-3 (12px) на мобильных делает высоту ~48px */}
       <button
         onClick={onClick}
         className={`flex-1 text-left px-3 py-3 md:px-2 md:py-1.5 text-sm flex items-center gap-2 truncate ${
@@ -36,7 +35,6 @@ export default function ListItem({ children, isActive, onClick, onEdit, onDelete
         {onAdd && (
           <button
             onClick={(e) => { e.stopPropagation(); onAdd(); }}
-            // 👇 Увеличили зону нажатия до p-2.5 (10px)
             className="p-2.5 md:p-1.5 text-muted-foreground hover:text-primary hover:bg-border rounded-md transition-colors"
             title={t('Добавить вложенную папку')}
           >

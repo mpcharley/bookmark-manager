@@ -45,7 +45,6 @@ export default function FolderInspector({ selectedLinkId }: { selectedLinkId: st
             <span className="text-sm md:text-xs font-semibold text-muted-foreground uppercase">{t('Выбрано в')}</span>
             <button
               onClick={() => resetLinkFolders(selectedLinkId)}
-              // 👇 Кнопка "Сбросить" больше на мобильных
               className="text-sm md:text-xs text-primary hover:underline p-2 -mr-2 rounded-md"
             >
               {t('Сбросить всё')}
@@ -87,7 +86,6 @@ export default function FolderInspector({ selectedLinkId }: { selectedLinkId: st
           <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
             <Search className="h-5 w-5 md:h-4 md:w-4 text-muted-foreground" />
           </div>
-          {/* 👇 Поле поиска выше на мобильных */}
           <input
             type="text"
             placeholder={t('Поиск папки...')}

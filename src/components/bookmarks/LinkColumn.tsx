@@ -17,7 +17,6 @@ export default function LinkColumn({ nodes, selectedLinkId }: { nodes: BookmarkN
 
   return (
     <div className="p-2 h-full flex flex-col">
-      {/* 👇 Мобильная шапка с кнопкой Назад: увеличили padding и шрифт */}
       <div className="md:hidden flex items-center mb-3">
         <button
           onClick={goToParentLevel} 

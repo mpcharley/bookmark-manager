@@ -63,7 +63,7 @@ export default function BookmarkWorkspace() {
           <FolderInspector selectedLinkId={selectedLinkId} />
         </div>
 
-        {/* 👇 Мобильная версия Инспектора (выезжает снизу при выборе закладки) */}
+        {/* Мобильная версия Инспектора (выезжает снизу при выборе закладки) */}
         {selectedLinkId && (
           <div className="md:hidden fixed bottom-4 right-4 z-50">
             <Sheet>

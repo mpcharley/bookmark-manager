@@ -33,7 +33,6 @@ export default function FolderColumn({
 
   return (
     <div className="p-2 md:p-2 flex flex-col h-full">
-      {/* 👇 Заголовок: увеличили mb и добавили высоту самим кнопкам */}
       <div className="flex items-center justify-between mb-3 md:mb-2 px-1">
         <span className="text-sm md:text-xs font-semibold text-muted-foreground uppercase truncate max-w-[70%]">
           {currentFolder ? currentFolder.title : t('Корень')}
@@ -42,7 +41,7 @@ export default function FolderColumn({
           {(currentFolderId || selectedFolderId) && (
             <button
               onClick={goToParentLevel}
-              // 👇 Кнопка Назад: p-2.5 на мобильных, иконка больше
+              // Кнопка Назад: p-2.5 на мобильных, иконка больше
               className="p-2.5 md:p-1 text-muted-foreground hover:text-primary hover:bg-surface-hover rounded-md transition-colors"
               title={t('Назад')}
             >

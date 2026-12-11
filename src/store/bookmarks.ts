@@ -15,6 +15,7 @@ import {
   removeLinkFromFolder,
   removeNodeById,
   updateNodeById,
+  SITES_FOLDER_ID,
 } from '@/lib/tree-utils'
 
 type BookmarkStore = {
@@ -97,14 +98,20 @@ export const useBookmarkStore = create<BookmarkStore>()(
         const state = get()
         if (state.bookmarks.length === 0) return
 
-        const allLinks = extractAllLinks(state.bookmarks)
+        // 1. Сначала ОТДЕЛЯЕМ старое дерево от папки "Сайты" (если она есть)
+        // Это уберет дубликаты ID и предотвратит сбор ссылок из старой папки "Сайты"
+        const cleanBookmarks = state.bookmarks.filter(n => n.id !== SITES_FOLDER_ID)
+
+        // 2. Собираем ссылки только из "чистого" оригинального дерева
+        const allLinks = extractAllLinks(cleanBookmarks)
         
-        // 👇 Передаем имена в утилиту
+        // 3. Создаем новую папку "Сайты" с обновленной группировкой
         const sitesFolder = groupLinksByDomain(allLinks, sitesName, otherSitesName)
 
+        // 4. Добавляем новую папку в корень
         set({ 
-          bookmarks: [...state.bookmarks, sitesFolder],
-          currentFolderId: null,
+          bookmarks: [...cleanBookmarks, sitesFolder],
+          currentFolderId: null, 
           selectedFolderId: null,
           selectedLinkId: null
         }, false, 'groupByDomains/append')
