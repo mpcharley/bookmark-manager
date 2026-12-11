@@ -7,15 +7,18 @@ import { findNodeById } from '@/lib/tree-utils'
 import { BookmarkNode } from '@/types/bookmark'
 import FolderItem from "./FolderItem"
 import { Plus, ArrowLeft } from 'lucide-react'
+import { useScrollRestore } from '@/lib/use-scroll-restore'
 
 export default function FolderColumn({
   nodes,
   selectedFolderId,
   currentFolderId,
+  isVisible, // 👈 Добавили проп
 }: {
   nodes: BookmarkNode[]
   selectedFolderId: string | null
   currentFolderId: string | null
+  isVisible: boolean // 👈 Добавили проп
 }) {
   const { t } = useTranslation()
   const setSelectedFolder = useBookmarkStore((s) => s.setSelectedFolder)
@@ -23,6 +26,9 @@ export default function FolderColumn({
   const addFolder = useBookmarkStore((s) => s.addFolder)
   const bookmarks = useBookmarkStore((s) => s.bookmarks)
   const goToParentLevel = useBookmarkStore((s) => s.goToParentLevel)
+
+  // 👇 Передаем isVisible в хук
+  const { ref, onScroll } = useScrollRestore(`folder-${currentFolderId || 'root'}`, isVisible)
 
   const currentFolder = currentFolderId ? findNodeById(bookmarks, currentFolderId) : null
 
@@ -32,7 +38,7 @@ export default function FolderColumn({
   }
 
   return (
-    <div className="p-2 md:p-2 flex flex-col h-full">
+    <div className="p-2 flex flex-col h-full">
       <div className="flex items-center justify-between mb-3 md:mb-2 px-1">
         <span className="text-sm md:text-xs font-semibold text-muted-foreground uppercase truncate max-w-[70%]">
           {currentFolder ? currentFolder.title : t('Корень')}
@@ -41,7 +47,6 @@ export default function FolderColumn({
           {(currentFolderId || selectedFolderId) && (
             <button
               onClick={goToParentLevel}
-              // Кнопка Назад: p-2.5 на мобильных, иконка больше
               className="p-2.5 md:p-1 text-muted-foreground hover:text-primary hover:bg-surface-hover rounded-md transition-colors"
               title={t('Назад')}
             >
@@ -59,7 +64,7 @@ export default function FolderColumn({
         </div>
       </div>
       
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 overflow-y-auto" ref={ref} onScroll={onScroll}>
         {nodes.length === 0 && (
           <p className="text-sm md:text-xs text-muted-foreground p-3 md:p-2">{t('Папок нет')}</p>
         )}

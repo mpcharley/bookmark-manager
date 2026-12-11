@@ -8,7 +8,7 @@ import FolderColumn from './FolderColumn'
 import LinkColumn from './LinkColumn'
 import FolderInspector from './FolderInspector'
 import BookmarkEditDrawer from './BookmarkEditDrawer'
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet" // Для мобильного инспектора
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { FolderCheck } from 'lucide-react'
 
 export default function BookmarkWorkspace() {
@@ -35,35 +35,36 @@ export default function BookmarkWorkspace() {
 
   return (
     <>
-      {/* 
-        На десктопе (md:) это сетка из 3 колонок. 
-        На мобильных (по умолчанию) это flex-контейнер, где мы скрываем/показываем нужные блоки.
-      */}
-      <div className="flex flex-col md:grid md:grid-cols-3 gap-6 h-full">
+      {/* 👇 Добавили min-h-0 для правильного расчета высоты */}
+      <div className="flex flex-col md:grid md:grid-cols-3 gap-6 h-full min-h-0">
         
-        {/* Столбец 1: Папки. На мобильных скрывается, если выбрана папка */}
-        <div className={`border border-border rounded-lg bg-surface overflow-y-auto ${selectedFolderId ? 'hidden md:block' : 'block'}`}>
+        {/* Столбец 1: Папки */}
+        {/* 👇 Заменили overflow-y-auto на flex flex-col min-h-0 h-full */}
+        <div className={`border border-border rounded-lg bg-surface flex flex-col min-h-0 h-full ${selectedFolderId ? 'hidden md:flex' : 'flex'}`}>
           <FolderColumn
             nodes={levelChildren.filter((n) => n.type === 'folder')}
             selectedFolderId={selectedFolderId}
             currentFolderId={currentFolderId}
+            isVisible={!selectedFolderId} // 👈 Передаем видимость
           />
         </div>
 
-        {/* Столбец 2: Содержимое. На мобильных показывается, если выбрана папка */}
-        <div className={`border border-border rounded-lg bg-surface overflow-y-auto ${!selectedFolderId ? 'hidden md:block' : 'block'}`}>
+        {/* Столбец 2: Содержимое */}
+        <div className={`border border-border rounded-lg bg-surface flex flex-col min-h-0 h-full ${!selectedFolderId ? 'hidden md:flex' : 'flex'}`}>
           <LinkColumn
             nodes={sortedChildren}
             selectedLinkId={selectedLinkId}
+            folderId={targetFolder?.id || 'root'}
+            isVisible={!!selectedFolderId} // 👈 Передаем видимость
           />
         </div>
 
-        {/* Столбец 3: Инспектор. На десктопе показываем как колонку */}
-        <div className="hidden md:block border border-border rounded-lg bg-surface overflow-y-auto">
+        {/* Столбец 3: Инспектор */}
+        <div className="hidden md:flex flex-col min-h-0 h-full border border-border rounded-lg bg-surface">
           <FolderInspector selectedLinkId={selectedLinkId} />
         </div>
 
-        {/* Мобильная версия Инспектора (выезжает снизу при выборе закладки) */}
+        {/* Мобильная версия Инспектора */}
         {selectedLinkId && (
           <div className="md:hidden fixed bottom-4 right-4 z-50">
             <Sheet>

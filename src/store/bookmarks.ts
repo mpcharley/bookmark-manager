@@ -181,9 +181,11 @@ export const useBookmarkStore = create<BookmarkStore>()(
         if (state.currentFolderId) {
           // Если мы внутри папки, ищем её родителя
           const parent = findParentNode(state.bookmarks, state.currentFolderId);
+          const parentId = parent ? parent.id : null;
+          
           set({
-            currentFolderId: parent ? parent.id : null,
-            selectedFolderId: null, // Сбрасываем фокус, чтобы вернуться к списку папок
+            currentFolderId: parentId,
+            selectedFolderId: parentId, 
             selectedLinkId: null
           }, false, 'goToParentLevel');
         } else {

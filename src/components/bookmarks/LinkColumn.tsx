@@ -6,14 +6,28 @@ import { useBookmarkStore } from '@/store/bookmarks'
 import { BookmarkNode } from '@/types/bookmark'
 import ListItem from './ListItem'
 import { ChevronLeft } from 'lucide-react'
+import { useScrollRestore } from '@/lib/use-scroll-restore'
 
-export default function LinkColumn({ nodes, selectedLinkId }: { nodes: BookmarkNode[], selectedLinkId: string | null }) {
+export default function LinkColumn({ 
+  nodes, 
+  selectedLinkId,
+  folderId,
+  isVisible, // 👈 Добавили проп
+}: { 
+  nodes: BookmarkNode[], 
+  selectedLinkId: string | null,
+  folderId: string,
+  isVisible: boolean // 👈 Добавили проп
+}) {
   const { t } = useTranslation()
   const setSelectedLink = useBookmarkStore((s) => s.setSelectedLink)
   const setCurrentFolder = useBookmarkStore((s) => s.setCurrentFolder)
   const setEditingLink = useBookmarkStore((s) => s.setEditingLink)
   const deleteNode = useBookmarkStore((s) => s.deleteNode)
   const goToParentLevel = useBookmarkStore((s) => s.goToParentLevel)
+
+  // 👇 Передаем isVisible в хук
+  const { ref, onScroll } = useScrollRestore(`link-${folderId}`, isVisible)
 
   return (
     <div className="p-2 h-full flex flex-col">
@@ -35,7 +49,7 @@ export default function LinkColumn({ nodes, selectedLinkId }: { nodes: BookmarkN
         <p className="text-sm md:text-xs text-muted-foreground p-3 md:p-2">{t('Пусто')}</p>
       )}
       
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 overflow-y-auto" ref={ref} onScroll={onScroll}>
         <ul>
           {nodes.map((node) => {
             if (node.type === 'folder') {
