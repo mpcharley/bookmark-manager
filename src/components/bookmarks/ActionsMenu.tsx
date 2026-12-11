@@ -2,21 +2,20 @@
 'use client'
 
 import { useBookmarkStore } from '@/store/bookmarks'
+import { SITES_FOLDER_ID } from '@/lib/tree-utils'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuGroup,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet"
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
-import { ChevronDown, Layers, RefreshCw, HelpCircle } from 'lucide-react'
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
+import { Menu, Layers, RefreshCw, HelpCircle, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 export default function ActionsMenu() {
@@ -25,67 +24,85 @@ export default function ActionsMenu() {
   const syncWithSites = useBookmarkStore((s) => s.syncWithSites)
   const { t } = useTranslation()
 
+  const tooltip1 = 'Создает новую папку "Сайты" в корне и раскладывает в нее все ссылки по доменам.'
+  const tooltip2 = 'Удаляет из вашего основного дерева те закладки, которые вы удалили из папки "Сайты".'
+
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
+    <Sheet>
+      <SheetTrigger 
         disabled={bookmarks.length === 0}
-        className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-foreground bg-surface-hover hover:bg-border rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="p-2 text-foreground hover:bg-surface-hover rounded-md transition-colors outline-none disabled:opacity-50 disabled:cursor-not-allowed"
       >
-        {t('Действия')}
-        <ChevronDown className="h-4 w-4 opacity-50" />
-      </DropdownMenuTrigger>
+        <Menu className="h-5 w-5" />
+      </SheetTrigger>
 
-      <DropdownMenuContent align="start" className="w-64">
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>{t('Инструменты')}</DropdownMenuLabel>
-          <DropdownMenuSeparator />
+      {/* side="left" делает выезд слева */}
+      <SheetContent side="left" className="w-[300px] sm:w-[400px] bg-surface border-r border-border flex flex-col p-0">
+        <SheetHeader className="px-6 pt-6 pb-4 border-b border-border flex flex-row items-center justify-between">
+          <SheetTitle className="text-foreground">{t('Действия')}</SheetTitle>
+        </SheetHeader>
 
-          {/* Действие 1 */}
-          <DropdownMenuItem onClick={groupByDomains} className="cursor-pointer flex items-center gap-2 pr-2">
-            <Layers className="h-4 w-4 shrink-0" />
-            <span className="flex-1">{t('Разбить по сайтам')}</span>
-            
-            <Tooltip>
-              {/* Убрали asChild, повесили onClick и className прямо на TooltipTrigger */}
-              <TooltipTrigger 
-                onClick={(e) => e.stopPropagation()} 
-                className="text-muted-foreground hover:text-foreground rounded-full p-0.5 outline-none cursor-pointer"
-              >
-                <HelpCircle className="h-4 w-4" />
-              </TooltipTrigger>
-              <TooltipContent side="right" className="max-w-[200px]">
-                <p>{t('Создает новую папку "Сайты" в корне и раскладывает в нее все ссылки по доменам.')}</p>
-              </TooltipContent>
-            </Tooltip>
-          </DropdownMenuItem>
-
-          {/* Действие 2 */}
-          <DropdownMenuItem
-            onClick={() => {
-              if (confirm(t('Удалить из основного дерева все ссылки, которых нет в папке "Сайты"?'))) {
-                syncWithSites()
-              }
-            }}
-            className="cursor-pointer flex items-center gap-2 pr-2"
-          >
-            <RefreshCw className="h-4 w-4 shrink-0" />
-            <span className="flex-1">{t('Синхронизировать')}</span>
-            
-            <Tooltip>
-              <TooltipTrigger 
-                onClick={(e) => e.stopPropagation()} 
-                className="text-muted-foreground hover:text-foreground rounded-full p-0.5 outline-none cursor-pointer"
-              >
-                <HelpCircle className="h-4 w-4" />
-              </TooltipTrigger>
-              <TooltipContent side="right" className="max-w-[200px]">
-                <p>{t('Удаляет из вашего основного дерева те закладки, которые вы удалили из папки "Сайты".')}</p>
-              </TooltipContent>
-            </Tooltip>
-          </DropdownMenuItem>
+        <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-2">
           
-        </DropdownMenuGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
+          {/* Действие 1: Разбить по сайтам */}
+          <div className="flex items-center justify-between p-3 rounded-lg hover:bg-surface-hover transition-colors group">
+            <button
+              onClick={() => groupByDomains(t('Сайты'), t('Другие сайты'))}
+              className="flex-1 flex items-center gap-3 text-left outline-none"
+            >
+              <div className="p-2 bg-primary/10 rounded-md shrink-0">
+                <Layers className="h-5 w-5 text-primary" />
+              </div>
+              <span className="font-medium text-sm text-foreground">{t('Разбить по сайтам')}</span>
+            </button>
+
+            {/* Кликабельная подсказка (Popover) */}
+            <Popover>
+              <PopoverTrigger className="p-2 text-muted-foreground hover:text-foreground rounded-full outline-none">
+                <HelpCircle className="h-4 w-4" />
+              </PopoverTrigger>
+              <PopoverContent side="bottom" align="end" className="w-64 text-sm bg-surface border-border text-foreground">
+                {t(tooltip1)}
+              </PopoverContent>
+            </Popover>
+          </div>
+
+          <div className="h-px bg-border my-1" />
+
+          {/* Действие 2: Синхронизировать */}
+          <div className="flex items-center justify-between p-3 rounded-lg hover:bg-surface-hover transition-colors group">
+            <button
+              onClick={() => {
+                const hasSitesFolder = bookmarks.some(b => b.id === SITES_FOLDER_ID);
+                if (!hasSitesFolder) {
+                  alert(t('Папка "Сайты" не найдена. Сначала нажмите "Разбить по сайтам".'));
+                  return;
+                }
+                if (confirm(t('Удалить из основного дерева все ссылки, которых нет в папке "Сайты"?'))) {
+                  syncWithSites()
+                }
+              }}
+              className="flex-1 flex items-center gap-3 text-left outline-none"
+            >
+              <div className="p-2 bg-red-500/10 rounded-md shrink-0">
+                <RefreshCw className="h-5 w-5 text-red-500" />
+              </div>
+              <span className="font-medium text-sm text-foreground">{t('Синхронизировать')}</span>
+            </button>
+
+            {/* Кликабельная подсказка (Popover) */}
+            <Popover>
+              <PopoverTrigger className="p-2 text-muted-foreground hover:text-foreground rounded-full outline-none">
+                <HelpCircle className="h-4 w-4" />
+              </PopoverTrigger>
+              <PopoverContent side="bottom" align="end" className="w-64 text-sm bg-surface border-border text-foreground">
+                {t(tooltip2)}
+              </PopoverContent>
+            </Popover>
+          </div>
+
+        </div>
+      </SheetContent>
+    </Sheet>
   )
 }

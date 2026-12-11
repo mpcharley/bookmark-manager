@@ -41,5 +41,8 @@
   "Удалить закладку \"{{title}}\"?": "Lesezeichen \"{{title}}\" löschen?",
   "Добавить вложенную папку": "Unterordner hinzufügen",
   "Редактировать": "Bearbeiten",
-  "Удалить": "Löschen"
+  "Удалить": "Löschen",
+  "Сайты": "Websites",
+  "Другие сайты": "Andere Websites",
+  "Папка \"Сайты\" не найдена. Сначала нажмите \"Разбить по сайтам\".": "Der Ordner \"Websites\" wurde nicht gefunden. Bitte klicken Sie zuerst auf \"Nach Domains gruppieren\"."
 }

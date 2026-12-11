@@ -4,16 +4,17 @@ import { devtools } from 'zustand/middleware'
 import type { BookmarkNode } from '@/types/bookmark'
 import {
   findNodeById,
-  extractLinkFromAllFolders,
-  removeLinkFromFolder,
-  addLinkToFolder,
+  findParentNode,
   findFoldersContaining,
+  extractLinkFromAllFolders,
+  addLinkToFolder,
+  addFolderToTree,
   extractAllLinks,
-  groupLinksByDomain,
-  removeNodeById,
   syncWithSitesFolder,
+  groupLinksByDomain,
+  removeLinkFromFolder,
+  removeNodeById,
   updateNodeById,
-  addFolderToTree
 } from '@/lib/tree-utils'
 
 type BookmarkStore = {
@@ -31,11 +32,12 @@ type BookmarkStore = {
   deleteNode: (id: string) => void
   toggleLinkInFolder: (linkId: string, folderId: string) => void
   resetLinkFolders: (linkId: string) => void
-  groupByDomains: () => void
+  groupByDomains: (sitesName: string, otherSitesName: string) => void
   syncWithSites: () => void
   setEditingLink: (id: string | null) => void
   updateBookmark: (id: string, updates: Partial<BookmarkNode>) => void
   addFolder: (parentId: string | null, title: string) => void
+  goToParentLevel: () => void
 
 }
 
@@ -91,20 +93,18 @@ export const useBookmarkStore = create<BookmarkStore>()(
         }
       },
 
-      groupByDomains: () => {
+       groupByDomains: (sitesName, otherSitesName) => {
         const state = get()
         if (state.bookmarks.length === 0) return
 
-        // 1. Собираем все ссылки из текущего дерева
         const allLinks = extractAllLinks(state.bookmarks)
+        
+        // 👇 Передаем имена в утилиту
+        const sitesFolder = groupLinksByDomain(allLinks, sitesName, otherSitesName)
 
-        // 2. Создаем папку "Сайты" (внутри ссылки получат новые ID)
-        const sitesFolder = groupLinksByDomain(allLinks)
-
-        // 3. ДОБАВЛЯЕМ её в корень, не удаляя старое дерево
-        set({
+        set({ 
           bookmarks: [...state.bookmarks, sitesFolder],
-          currentFolderId: null, // Сбрасываем навигацию, чтобы мы увидели корень
+          currentFolderId: null,
           selectedFolderId: null,
           selectedLinkId: null
         }, false, 'groupByDomains/append')
@@ -150,7 +150,7 @@ export const useBookmarkStore = create<BookmarkStore>()(
 
       addFolder: (parentId, title) => {
         if (!title.trim()) return;
-        
+
         const newFolder: BookmarkNode = {
           type: 'folder',
           id: crypto.randomUUID(),
@@ -167,6 +167,22 @@ export const useBookmarkStore = create<BookmarkStore>()(
           false,
           'addFolder'
         );
+      },
+
+      goToParentLevel: () => {
+        const state = get();
+        if (state.currentFolderId) {
+          // Если мы внутри папки, ищем её родителя
+          const parent = findParentNode(state.bookmarks, state.currentFolderId);
+          set({
+            currentFolderId: parent ? parent.id : null,
+            selectedFolderId: null, // Сбрасываем фокус, чтобы вернуться к списку папок
+            selectedLinkId: null
+          }, false, 'goToParentLevel');
+        } else {
+          // Если мы на верхнем уровне, просто снимаем выделение
+          set({ selectedFolderId: null }, false, 'clearSelectedFolder');
+        }
       },
     }),
     { name: 'BookmarkStore' }

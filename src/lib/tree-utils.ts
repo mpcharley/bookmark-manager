@@ -1,4 +1,8 @@
+// src/lib/tree-utils.ts
+
 import { BookmarkNode, BookmarkLink } from '@/types/bookmark'
+
+export const SITES_FOLDER_ID = 'sites-folder-id'
 
 // Найти узел по ID (рекурсивно)
 export function findNodeById(nodes: BookmarkNode[], id: string): BookmarkNode | null {
@@ -34,13 +38,22 @@ export function findFoldersContaining(nodes: BookmarkNode[], linkId: string): st
 // Получить плоский список всех папок с их путём (для третьего столбца)
 export type FlatFolder = { id: string; title: string; path: string[] }
 
-export function flattenFolders(nodes: BookmarkNode[], path: string[] = []): FlatFolder[] {
+export function flattenFolders(
+  nodes: BookmarkNode[], 
+  path: string[] = [], 
+  excludeFolderId?: string
+): FlatFolder[] {
   const result: FlatFolder[] = []
 
   for (const node of nodes) {
     if (node.type === 'folder') {
+      // Если это та самая папка (или её потомок) — пропускаем её и идём дальше
+      if (excludeFolderId && node.id === excludeFolderId) {
+        continue
+      }
+
       result.push({ id: node.id, title: node.title, path })
-      result.push(...flattenFolders(node.children, [...path, node.title]))
+      result.push(...flattenFolders(node.children, [...path, node.title], excludeFolderId))
     }
   }
 
@@ -172,21 +185,23 @@ export function extractAllLinks(nodes: BookmarkNode[]): BookmarkLink[] {
 }
 
 // Группирует массив ссылок по доменам и создает структуру Сайты -> Домен -> Ссылки
-export function groupLinksByDomain(allLinks: BookmarkNode[]): BookmarkNode {
+export function groupLinksByDomain(
+  allLinks: BookmarkNode[], 
+  sitesName: string, 
+  otherSitesName: string
+): BookmarkNode {
   const domainMap = new Map<string, BookmarkNode[]>()
 
   for (const link of allLinks) {
-    // Убедимся, что это ссылка (для TypeScript)
     if (link.type !== 'link') continue; 
 
-    const domain = extractDomain(link.url) || 'Другие сайты'
+    // 👇 Используем переданное имя
+    const domain = extractDomain(link.url) || otherSitesName
     
     if (!domainMap.has(domain)) {
       domainMap.set(domain, [])
     }
     
-    // КЛЮЧЕВОЙ МОМЕНТ: создаем копию ссылки с НОВЫМ ID
-    // Это предотвратит конфликты, так как старая ссылка остается в старом дереве
     const newLink = {
       ...link,
       id: crypto.randomUUID(),
@@ -209,8 +224,8 @@ export function groupLinksByDomain(allLinks: BookmarkNode[]): BookmarkNode {
 
   return {
     type: 'folder',
-    id: crypto.randomUUID(),
-    title: 'Сайты',
+    id: SITES_FOLDER_ID,
+    title: sitesName, // 👈 Используем переданное имя
     children: domainFolders,
   }
 }
@@ -234,10 +249,10 @@ export function removeNodeById(nodes: BookmarkNode[], nodeId: string): BookmarkN
 // Синхронизирует основное дерево с папкой "Сайты".
 // Удаляет из основного дерева все ссылки, которых нет в папке "Сайты".
 export function syncWithSitesFolder(nodes: BookmarkNode[]): BookmarkNode[] {
-  // 1. Ищем папку с названием "Сайты"
-  const sitesFolder = nodes.find((n) => n.type === 'folder' && n.title === 'Сайты')
+  // 1. Ищем папку по фиксированному ID
+  const sitesFolder = nodes.find((n) => n.id === SITES_FOLDER_ID)
   if (!sitesFolder || sitesFolder.type !== 'folder') {
-    alert('Папка "Сайты" не найдена. Сначала нажмите "Разбить по сайтам".')
+    // alert('Папка "Сайты" не найдена. Сначала нажмите "Разбить по сайтам".')
     return nodes
   }
 

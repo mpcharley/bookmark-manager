@@ -3227,11 +3227,6 @@ natural-compare@^1.4.0:
   resolved "https://registry.yarnpkg.com/natural-compare/-/natural-compare-1.4.0.tgz#4abebfeed7541f2c27acfb29bdbbd15c8d5ba4f7"
   integrity sha512-OWND8ei3VtNC9h7V60qff3SVobHr996CTwgxubgyQYEpg290h9J0buyECNNJexkFm5sOajh5G116RYA1c8ZMSw==
 
-netscape-bookmark-parser@^1.2.3:
-  version "1.2.3"
-  resolved "https://registry.yarnpkg.com/netscape-bookmark-parser/-/netscape-bookmark-parser-1.2.3.tgz#f3b9612d491dcb7bd264d26a6ba864359d2e564c"
-  integrity sha512-yAFEbzcmEgZslhyP+stqLF0bSBAVZnyxzVEb8lva11n7WuFfv5xZSwQV8O5uAQD6S6H36C05XlrV8/5T7tswFg==
-
 next-themes@^0.4.6:
   version "0.4.6"
   resolved "https://registry.yarnpkg.com/next-themes/-/next-themes-0.4.6.tgz#8d7e92d03b8fea6582892a50a928c9b23502e8b6"
@@ -4104,6 +4099,11 @@ systeminformation@^5.22.11:
   version "5.33.33"
   resolved "https://registry.yarnpkg.com/systeminformation/-/systeminformation-5.33.33.tgz#3a90b8bbb8c2b6522e9f44c6a719d439e3cc7949"
   integrity sha512-vr2BnFiUWaCFAo01wOjWuH51xCtZamN8otLtGEKhyUQ0BQEZCtu+vm+TI0wRt9rMELTUO9WT2HgQ+v2/lL8z4g==
+
+tailwind-merge@^3.7.3:
+  version "3.7.3"
+  resolved "https://registry.yarnpkg.com/tailwind-merge/-/tailwind-merge-3.7.3.tgz#52e23dfb8f608743fb8516791d5ed4c6843d0433"
+  integrity sha512-mso1nJGehpi+6B8vjy21KqSBRiH07O2gTohSaf7TjbNTYRtT8CHqKJ+6IykDEhfE8e1UpKX7Cx5WjL3QI7jbrQ==
 
 tailwindcss@4.3.3:
   version "4.3.3"

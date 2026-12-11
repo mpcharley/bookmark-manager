@@ -3,7 +3,7 @@
 
 import { ReactNode } from 'react'
 import { Pencil, Trash2, Plus } from 'lucide-react'
-import { useTranslation } from 'react-i18next' // <-- Добавили импорт
+import { useTranslation } from 'react-i18next'
 
 type ListItemProps = {
   children: ReactNode
@@ -16,54 +16,51 @@ type ListItemProps = {
 }
 
 export default function ListItem({ children, isActive, onClick, onEdit, onDelete, onAdd, className = '' }: ListItemProps) {
-  const { t } = useTranslation() // <-- Инициализация
+  const { t } = useTranslation()
 
   return (
     <li className={`group flex items-center rounded transition-colors ${isActive ? 'bg-accent-bg' : 'hover:bg-surface-hover'
       } ${className}`}>
 
+      {/* 👇 py-3 (12px) на мобильных делает высоту ~48px */}
       <button
         onClick={onClick}
-        className={`flex-1 text-left px-2 py-1.5 text-sm flex items-center gap-2 truncate ${isActive ? 'text-foreground font-medium' : 'text-foreground'
-          }`}
+        className={`flex-1 text-left px-3 py-3 md:px-2 md:py-1.5 text-sm flex items-center gap-2 truncate ${
+          isActive ? 'text-foreground font-medium' : 'text-foreground'
+        }`}
       >
         {children}
       </button>
-      <div className="opacity-0 group-hover:opacity-100 transition-opacity shrink-0 flex items-center pr-1 gap-1">
-        
+      
+      <div className="flex items-center pr-2 md:pr-1 gap-1 shrink-0">
         {onAdd && (
           <button
             onClick={(e) => { e.stopPropagation(); onAdd(); }}
-            className="p-1.5 text-muted-foreground hover:text-primary hover:bg-border rounded-md transition-colors"
+            // 👇 Увеличили зону нажатия до p-2.5 (10px)
+            className="p-2.5 md:p-1.5 text-muted-foreground hover:text-primary hover:bg-border rounded-md transition-colors"
             title={t('Добавить вложенную папку')}
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-5 w-5 md:h-4 md:w-4" />
           </button>
         )}
         
         {onEdit && (
           <button
-            onClick={(e) => {
-              e.stopPropagation()
-              onEdit()
-            }}
-            className="p-1.5 text-muted-foreground hover:text-primary hover:bg-border rounded-md transition-colors"
+            onClick={(e) => { e.stopPropagation(); onEdit(); }}
+            className="p-2.5 md:p-1.5 text-muted-foreground hover:text-primary hover:bg-border rounded-md transition-colors"
             title={t('Редактировать')}
           >
-            <Pencil className="h-4 w-4" />
+            <Pencil className="h-5 w-5 md:h-4 md:w-4" />
           </button>
         )}
         
         {onDelete && (
           <button
-            onClick={(e) => {
-              e.stopPropagation()
-              onDelete()
-            }}
-            className="p-1.5 text-muted-foreground hover:text-red-500 hover:bg-red-500/10 rounded-md transition-colors"
+            onClick={(e) => { e.stopPropagation(); onDelete(); }}
+            className="p-2.5 md:p-1.5 text-muted-foreground hover:text-red-500 hover:bg-red-500/10 rounded-md transition-colors"
             title={t('Удалить')}
           >
-            <Trash2 className="h-4 w-4" />
+            <Trash2 className="h-5 w-5 md:h-4 md:w-4" />
           </button>
         )}
       </div>

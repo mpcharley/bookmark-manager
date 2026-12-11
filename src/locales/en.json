@@ -41,5 +41,8 @@
   "Удалить закладку \"{{title}}\"?": "Delete bookmark \"{{title}}\"?",
   "Добавить вложенную папку": "Add subfolder",
   "Редактировать": "Edit",
-  "Удалить": "Delete"
+  "Удалить": "Delete",
+  "Сайты": "Sites",
+  "Другие сайты": "Other sites",
+  "Папка \"Сайты\" не найдена. Сначала нажмите \"Разбить по сайтам\".": "The \"Sites\" folder was not found. Please click \"Group by domains\" first."
 }
