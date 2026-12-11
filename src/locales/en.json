@@ -44,5 +44,12 @@
   "Удалить": "Delete",
   "Сайты": "Sites",
   "Другие сайты": "Other sites",
-  "Папка \"Сайты\" не найдена. Сначала нажмите \"Разбить по сайтам\".": "The \"Sites\" folder was not found. Please click \"Group by domains\" first."
+  "Папка \"Сайты\" не найдена. Сначала нажмите \"Разбить по сайтам\".": "The \"Sites\" folder was not found. Please click \"Group by domains\" first.",
+  "AI Сортировка": "AI Sorting",
+  "Скопируйте промпт для LLM": "Copy the prompt for the LLM",
+  "Копировать": "Copy",
+  "Скопировано": "Copied",
+  "Вставьте ответ от LLM (JSON)": "Paste the LLM response (JSON)",
+  "Применить структуру": "Apply structure",
+  "placeholder_llm_json": "{\n  \"Email\": [\"mail.google.com\"],\n  \"Social\": [\"vk.com\"]\n}"
 }

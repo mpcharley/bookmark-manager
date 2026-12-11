@@ -44,5 +44,12 @@
   "Удалить": "Löschen",
   "Сайты": "Websites",
   "Другие сайты": "Andere Websites",
-  "Папка \"Сайты\" не найдена. Сначала нажмите \"Разбить по сайтам\".": "Der Ordner \"Websites\" wurde nicht gefunden. Bitte klicken Sie zuerst auf \"Nach Domains gruppieren\"."
+  "Папка \"Сайты\" не найдена. Сначала нажмите \"Разбить по сайтам\".": "Der Ordner \"Websites\" wurde nicht gefunden. Bitte klicken Sie zuerst auf \"Nach Domains gruppieren\".",
+  "AI Сортировка": "KI-Sortierung",
+  "Скопируйте промпт для LLM": "Kopieren Sie den Prompt für das LLM",
+  "Копировать": "Kopieren",
+  "Скопировано": "Kopiert",
+  "Вставьте ответ от LLM (JSON)": "LLM-Antwort einfügen (JSON)",
+  "Применить структуру": "Struktur anwenden",
+  "placeholder_llm_json": "{\n  \"E-Mail\": [\"mail.google.com\"],\n  \"Soziales\": [\"vk.com\"]\n}"
 }

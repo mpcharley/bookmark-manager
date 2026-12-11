@@ -16,6 +16,7 @@ import {
   removeNodeById,
   updateNodeById,
   SITES_FOLDER_ID,
+  applyLLMSorting,
 } from '@/lib/tree-utils'
 
 type BookmarkStore = {
@@ -39,7 +40,7 @@ type BookmarkStore = {
   updateBookmark: (id: string, updates: Partial<BookmarkNode>) => void
   addFolder: (parentId: string | null, title: string) => void
   goToParentLevel: () => void
-
+  applyAISorting: (jsonString: string) => void
 }
 
 export const useBookmarkStore = create<BookmarkStore>()(
@@ -94,7 +95,7 @@ export const useBookmarkStore = create<BookmarkStore>()(
         }
       },
 
-       groupByDomains: (sitesName, otherSitesName) => {
+      groupByDomains: (sitesName, otherSitesName) => {
         const state = get()
         if (state.bookmarks.length === 0) return
 
@@ -104,14 +105,14 @@ export const useBookmarkStore = create<BookmarkStore>()(
 
         // 2. Собираем ссылки только из "чистого" оригинального дерева
         const allLinks = extractAllLinks(cleanBookmarks)
-        
+
         // 3. Создаем новую папку "Сайты" с обновленной группировкой
         const sitesFolder = groupLinksByDomain(allLinks, sitesName, otherSitesName)
 
         // 4. Добавляем новую папку в корень
-        set({ 
+        set({
           bookmarks: [...cleanBookmarks, sitesFolder],
-          currentFolderId: null, 
+          currentFolderId: null,
           selectedFolderId: null,
           selectedLinkId: null
         }, false, 'groupByDomains/append')
@@ -182,10 +183,10 @@ export const useBookmarkStore = create<BookmarkStore>()(
           // Если мы внутри папки, ищем её родителя
           const parent = findParentNode(state.bookmarks, state.currentFolderId);
           const parentId = parent ? parent.id : null;
-          
+
           set({
             currentFolderId: parentId,
-            selectedFolderId: parentId, 
+            selectedFolderId: parentId,
             selectedLinkId: null
           }, false, 'goToParentLevel');
         } else {
@@ -193,6 +194,20 @@ export const useBookmarkStore = create<BookmarkStore>()(
           set({ selectedFolderId: null }, false, 'clearSelectedFolder');
         }
       },
+
+      applyAISorting: (jsonString) => {
+        const state = get()
+        const newTree = applyLLMSorting(state.bookmarks, jsonString)
+        
+        set({ 
+          bookmarks: newTree,
+          currentFolderId: null,
+          selectedFolderId: null,
+          selectedLinkId: null
+        }, false, 'applyAISorting')
+      },
+
+      
     }),
     { name: 'BookmarkStore' }
   )

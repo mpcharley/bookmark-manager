@@ -1,8 +1,10 @@
 // src/components/bookmarks/ActionsMenu.tsx
 'use client'
 
+import { useState } from 'react'
 import { useBookmarkStore } from '@/store/bookmarks'
 import { SITES_FOLDER_ID } from '@/lib/tree-utils'
+
 import {
   Sheet,
   SheetContent,
@@ -15,8 +17,9 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
-import { Menu, Layers, RefreshCw, HelpCircle, X } from 'lucide-react'
+import { Menu, Layers, RefreshCw, HelpCircle, Sparkles } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import AISortDrawer from './AISortDrawer'
 
 export default function ActionsMenu() {
   const bookmarks = useBookmarkStore((s) => s.bookmarks)
@@ -27,9 +30,12 @@ export default function ActionsMenu() {
   const tooltip1 = 'Создает новую папку "Сайты" в корне и раскладывает в нее все ссылки по доменам.'
   const tooltip2 = 'Удаляет из вашего основного дерева те закладки, которые вы удалили из папки "Сайты".'
 
+  const [isAiDrawerOpen, setIsAiDrawerOpen] = useState(false)
+
   return (
+    <>
     <Sheet>
-      <SheetTrigger 
+      <SheetTrigger
         disabled={bookmarks.length === 0}
         className="p-2 text-foreground hover:bg-surface-hover rounded-md transition-colors outline-none disabled:opacity-50 disabled:cursor-not-allowed"
       >
@@ -43,7 +49,24 @@ export default function ActionsMenu() {
         </SheetHeader>
 
         <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-2">
-          
+          {/* Кнопка AI-сортировки */}
+          <div className="flex items-center justify-between p-3 rounded-lg hover:bg-surface-hover transition-colors group">
+            <button
+              onClick={() => {
+                // Закрываем текущее меню и открываем AI-шторку
+                // (В Base UI можно просто вызвать setIsAiDrawerOpen(true))
+                setIsAiDrawerOpen(true)
+              }}
+              className="flex-1 flex items-center gap-3 text-left outline-none"
+            >
+              <div className="p-2 bg-primary/10 rounded-md shrink-0">
+                <Sparkles className="h-5 w-5 text-primary" />
+              </div>
+              <span className="font-medium text-sm text-foreground">{t("AI Сортировка")}</span>
+            </button>
+          </div>
+
+          <div className="h-px bg-border my-1" />
           {/* Действие 1: Разбить по сайтам */}
           <div className="flex items-center justify-between p-3 rounded-lg hover:bg-surface-hover transition-colors group">
             <button
@@ -104,5 +127,8 @@ export default function ActionsMenu() {
         </div>
       </SheetContent>
     </Sheet>
+     {/* Вызов шторки AI */}
+      <AISortDrawer open={isAiDrawerOpen} onOpenChange={setIsAiDrawerOpen} />
+    </>
   )
 }

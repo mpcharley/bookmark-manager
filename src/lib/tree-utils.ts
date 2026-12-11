@@ -328,3 +328,99 @@ export function addFolderToTree(
     return node;
   });
 }
+
+// src/lib/tree-utils.ts
+
+// ... твои существующие функции
+
+// 1. Собирает уникальные домены и генерирует промпт для LLM
+export function generateLLMPrompt(nodes: BookmarkNode[]): string {
+  const allLinks = extractAllLinks(nodes);
+  const domains = Array.from(new Set(allLinks.map(l => extractDomain(l.url)).filter(Boolean)));
+  const domainList = domains.sort().join('\n');
+
+  return `I have a list of website domains from my bookmarks. Please categorize them into logical folders (e.g., Email, Social, Work, Entertainment, Shopping, etc.).
+
+Here is the list of domains:
+${domainList}
+
+INSTRUCTIONS:
+1. Group these domains into logical categories.
+2. Return ONLY a valid JSON object.
+3. The keys should be the category names (folder names).
+4. The values should be arrays of the exact domains from my list.
+5. Do not include any markdown formatting (like \`\`\`json) or extra text, just the raw JSON.
+6. If a domain doesn't fit well, put it in an "Other" category.
+
+Example output format:
+{
+  "Email": ["mail.google.com", "mail.yandex.ru"],
+  "Social": ["vk.com", "twitter.com"]
+}`;
+}
+
+// 2. Применяет структуру от LLM к дереву
+export function applyLLMSorting(nodes: BookmarkNode[], jsonString: string): BookmarkNode[] {
+  try {
+    // Очищаем строку от возможных markdown-оберток (```json ... ```)
+    const cleanJson = jsonString.replace(/```json/g, '').replace(/```/g, '').trim();
+    const mapping: Record<string, string[]> = JSON.parse(cleanJson);
+
+    const allLinks = extractAllLinks(nodes);
+    const categorizedLinks = new Set<string>(); // Чтобы отслеживать, какие ссылки уже разобраны
+
+    const newRootFolders: BookmarkNode[] = [];
+
+    // Проходим по категориям из JSON
+    for (const [folderName, domains] of Object.entries(mapping)) {
+      const folderLinks: BookmarkNode[] = [];
+
+      for (const link of allLinks) {
+        if (link.type !== 'link') continue;
+        const domain = extractDomain(link.url);
+        
+        // Если домен ссылки есть в списке этой категории
+        if (domain && domains.includes(domain)) {
+          folderLinks.push({ ...link, id: crypto.randomUUID() }); // Клонируем с новым ID
+          categorizedLinks.add(link.id); // Помечаем, что ссылка использована
+        }
+      }
+
+      if (folderLinks.length > 0) {
+        newRootFolders.push({
+          type: 'folder',
+          id: crypto.randomUUID(),
+          title: folderName,
+          children: folderLinks,
+        });
+      }
+    }
+
+    // Все ссылки, которые LLM не распределил, кидаем в папку "Разное" (Other)
+    const uncategorizedLinks = allLinks
+      .filter(link => !categorizedLinks.has(link.id))
+      .map(link => ({ ...link, id: crypto.randomUUID() }));
+
+    if (uncategorizedLinks.length > 0) {
+      newRootFolders.push({
+        type: 'folder',
+        id: crypto.randomUUID(),
+        title: 'Разное',
+        children: uncategorizedLinks,
+      });
+    }
+
+    // Возвращаем новую корневую папку (или заменяем всё дерево)
+    return [{
+      type: 'folder',
+      id: crypto.randomUUID(),
+      title: 'AI Категории',
+      children: newRootFolders,
+    }];
+
+  } catch (error) {
+    console.error('Ошибка парсинга JSON от LLM:', error);
+    alert('Не удалось прочитать ответ от LLM. Убедитесь, что вы вставили валидный JSON.');
+    return nodes;
+  }
+}
