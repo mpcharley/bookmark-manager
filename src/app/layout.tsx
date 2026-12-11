@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { Inter } from "next/font/google";
 import Toolbar from "@/components/bookmarks/Toolbar";
-import { ThemeProvider } from "@/components/theme-provider"; // <-- Импорт
+import { ThemeProvider } from "@/components/theme-provider";
 import { I18nProvider } from '@/components/i18n-provider';
 import { TooltipProvider } from "@/components/ui/tooltip"
 

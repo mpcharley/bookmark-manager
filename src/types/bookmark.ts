@@ -6,7 +6,7 @@ export type BookmarkNode =
       children: BookmarkNode[]; 
       addDate?: string;
       lastModified?: string;
-      isPersonalToolbar?: boolean; // <-- Флаг "Панель закладок"
+      isPersonalToolbar?: boolean;
     }
   | { 
       type: 'link'; 
@@ -18,11 +18,3 @@ export type BookmarkNode =
     }
 
 export type BookmarkLink = Extract<BookmarkNode, { type: 'link' }>
-
-/*
-{
-  id: string
-  title: string
-  url?: string
-  children?: BookmarkNode[]
-}*/

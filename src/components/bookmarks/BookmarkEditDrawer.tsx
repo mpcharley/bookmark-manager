@@ -12,10 +12,10 @@ import {
   SheetFooter 
 } from "@/components/ui/sheet"
 import { ExternalLink, Upload, X } from 'lucide-react'
-import { useTranslation } from 'react-i18next' // <-- Добавлен импорт
+import { useTranslation } from 'react-i18next'
 
 export default function BookmarkEditDrawer() {
-  const { t } = useTranslation() // <-- Инициализация хука
+  const { t } = useTranslation()
   const { bookmarks, editingLinkId, setEditingLink, updateBookmark } = useBookmarkStore()
 
   const [title, setTitle] = useState('')
