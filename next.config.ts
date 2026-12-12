@@ -6,8 +6,7 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
-  cacheComponents: false,
-  partialPrefetching: false,
+  
   turbopack: {
     rules: {
       "*.css": {
