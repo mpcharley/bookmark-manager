@@ -51,5 +51,10 @@
   "Скопировано": "Kopiert",
   "Вставьте ответ от LLM (JSON)": "LLM-Antwort einfügen (JSON)",
   "Применить структуру": "Struktur anwenden",
-  "placeholder_llm_json": "{\n  \"E-Mail\": [\"mail.google.com\"],\n  \"Soziales\": [\"vk.com\"]\n}"
+  "placeholder_llm_json": "{\n  \"E-Mail\": [\"mail.google.com\"],\n  \"Soziales\": [\"vk.com\"]\n}",
+  "Переход в папку сбросит выбранные элементы. Продолжить?": "Der Wechsel in diesen Ordner hebt Ihre Auswahl auf. Fortfahren?",
+  "Элементы успешно перемещены": "Elemente erfolgreich verschoben",
+  "Отменить действие": "Aktion rückgängig machen",
+  "Выберите элементы во втором столбце для перемещения": "Wählen Sie Elemente in der zweiten Spalte aus, um sie zu verschieben",
+  "Переместить в...": "Verschieben nach..."
 }
