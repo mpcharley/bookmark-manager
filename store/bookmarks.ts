@@ -5,35 +5,34 @@ import type { BookmarkNode } from '@/types/bookmark'
 import {
   findNodeById,
   findParentNode,
-  findFoldersContaining,
-  extractLinkFromAllFolders,
-  addLinkToFolder,
   addFolderToTree,
   extractAllLinks,
   syncWithSitesFolder,
   groupLinksByDomain,
-  removeLinkFromFolder,
   removeNodeById,
   updateNodeById,
   SITES_FOLDER_ID,
   applyLLMSorting,
+  moveNodesToFolder, // 👈 Импортируем новую функцию
 } from '@/lib/tree-utils'
 
 type BookmarkStore = {
   bookmarks: BookmarkNode[]
   currentFolderId: string | null
   selectedFolderId: string | null
-  selectedLinkId: string | null
+  selectedNodeIds: string[] // 👈 Заменили на массив
   editingLinkId: string | null
+  lastMoveSnapshot: BookmarkNode[] | null // 👈 Для Undo
+  
   // Экшены
   setBookmarks: (nodes: BookmarkNode[]) => void
   clearBookmarks: () => void
   setCurrentFolder: (id: string | null) => void
   setSelectedFolder: (id: string | null) => void
-  setSelectedLink: (id: string | null) => void
+  toggleNodeSelection: (id: string) => void // 👈 Вкл/выкл чекбокс
+  moveSelectedNodes: (targetFolderId: string | null) => void // 👈 Перемещение
+  undoMove: () => void // 👈 Отмена
   deleteNode: (id: string) => void
-  toggleLinkInFolder: (linkId: string, folderId: string) => void
-  resetLinkFolders: (linkId: string) => void
   groupByDomains: (sitesName: string, otherSitesName: string) => void
   syncWithSites: () => void
   setEditingLink: (id: string | null) => void
@@ -49,102 +48,87 @@ export const useBookmarkStore = create<BookmarkStore>()(
       bookmarks: [],
       currentFolderId: null,
       selectedFolderId: null,
-      selectedLinkId: null,
+      selectedNodeIds: [],
+      editingLinkId: null,
+      lastMoveSnapshot: null,
 
-      setBookmarks: (nodes) => set({ bookmarks: nodes, currentFolderId: null, selectedFolderId: null, selectedLinkId: null }),
-      clearBookmarks: () => set({ bookmarks: [], currentFolderId: null, selectedFolderId: null, selectedLinkId: null }),
-      setCurrentFolder: (id) => set({ currentFolderId: id, selectedFolderId: id, selectedLinkId: null }),
+      setBookmarks: (nodes) => set({ bookmarks: nodes, currentFolderId: null, selectedFolderId: null, selectedNodeIds: [], lastMoveSnapshot: null }),
+      clearBookmarks: () => set({ bookmarks: [], currentFolderId: null, selectedFolderId: null, selectedNodeIds: [], lastMoveSnapshot: null }),
+      
+      setCurrentFolder: (id) => set({ 
+        currentFolderId: id, 
+        selectedFolderId: id, 
+        selectedNodeIds: [], // Сбрасываем выбор при переходе
+        lastMoveSnapshot: null 
+      }),
+      
       setSelectedFolder: (id) => set({ selectedFolderId: id }),
-      setSelectedLink: (id) => set({ selectedLinkId: id }),
 
-      toggleLinkInFolder: (linkId, folderId) => {
-        const state = get();
-        const isCurrentlyChecked = findFoldersContaining(state.bookmarks, linkId).includes(folderId);
-
-        if (isCurrentlyChecked) {
-          // Если галочка стоит — убираем
-          set({
-            bookmarks: removeLinkFromFolder(state.bookmarks, linkId, folderId)
-          }, false, 'toggleLinkInFolder/remove');
-        } else {
-          // Если галочки нет — добавляем
-          const linkNode = findNodeById(state.bookmarks, linkId);
-          if (linkNode && linkNode.type === 'link') {
-            set({
-              bookmarks: addLinkToFolder(state.bookmarks, linkNode, folderId)
-            }, false, 'toggleLinkInFolder/add');
-          }
+      toggleNodeSelection: (id) => set((state) => {
+        const isSelected = state.selectedNodeIds.includes(id)
+        return {
+          selectedNodeIds: isSelected 
+            ? state.selectedNodeIds.filter(x => x !== id) 
+            : [...state.selectedNodeIds, id],
+          lastMoveSnapshot: null, // Любое новое действие стирает историю Undo
         }
+      }),
+
+      moveSelectedNodes: (targetFolderId) => {
+        const state = get()
+        if (state.selectedNodeIds.length === 0) return
+        
+        const snapshot = structuredClone(state.bookmarks) // Сохраняем копию для Undo
+        const newBookmarks = moveNodesToFolder(state.bookmarks, state.selectedNodeIds, targetFolderId)
+        
+        set({
+          bookmarks: newBookmarks,
+          selectedNodeIds: [], // Очищаем выбор после перемещения
+          lastMoveSnapshot: snapshot,
+        }, false, 'moveSelectedNodes')
       },
 
-      resetLinkFolders: (linkId) => {
-        const state = get();
+      undoMove: () => {
+        const state = get()
+        if (!state.lastMoveSnapshot) return
+        set({ bookmarks: state.lastMoveSnapshot, lastMoveSnapshot: null }, false, 'undoMove')
+      },
 
-        // 1. Вытаскиваем ссылку отовсюду
-        const { newNodes, extractedLink } = extractLinkFromAllFolders(state.bookmarks, linkId);
-
-        // 2. Если ссылка нашлась, кладем её в корень (в конец списка)
-        if (extractedLink) {
-          set({
-            bookmarks: [...newNodes, extractedLink],
-            selectedLinkId: extractedLink.id // Оставляем её выделенной
-          }, false, 'resetLinkFolders/toRoot');
-        } else {
-          // Если ссылка почему-то не нашлась (например, она уже в корне), ничего не делаем
-          set({ bookmarks: newNodes }, false, 'resetLinkFolders/noop');
-        }
+      deleteNode: (id) => {
+        const state = get()
+        set({
+          bookmarks: removeNodeById(state.bookmarks, id),
+          selectedNodeIds: state.selectedNodeIds.filter(x => x !== id),
+          selectedFolderId: state.selectedFolderId === id ? null : state.selectedFolderId,
+          currentFolderId: state.currentFolderId === id ? null : state.currentFolderId,
+        }, false, 'deleteNode')
       },
 
       groupByDomains: (sitesName, otherSitesName) => {
         const state = get()
         if (state.bookmarks.length === 0) return
-
-        // 1. Сначала ОТДЕЛЯЕМ старое дерево от папки "Сайты" (если она есть)
-        // Это уберет дубликаты ID и предотвратит сбор ссылок из старой папки "Сайты"
         const cleanBookmarks = state.bookmarks.filter(n => n.id !== SITES_FOLDER_ID)
-
-        // 2. Собираем ссылки только из "чистого" оригинального дерева
         const allLinks = extractAllLinks(cleanBookmarks)
-
-        // 3. Создаем новую папку "Сайты" с обновленной группировкой
         const sitesFolder = groupLinksByDomain(allLinks, sitesName, otherSitesName)
-
-        // 4. Добавляем новую папку в корень
         set({
           bookmarks: [...cleanBookmarks, sitesFolder],
           currentFolderId: null,
           selectedFolderId: null,
-          selectedLinkId: null
+          selectedNodeIds: [],
+          lastMoveSnapshot: null
         }, false, 'groupByDomains/append')
       },
-
-
-      deleteNode: (id) => {
-        const state = get();
-        set({
-          bookmarks: removeNodeById(state.bookmarks, id),
-          // Если удалили то, что было выбрано — сбрасываем фокус
-          selectedLinkId: state.selectedLinkId === id ? null : state.selectedLinkId,
-          selectedFolderId: state.selectedFolderId === id ? null : state.selectedFolderId,
-          currentFolderId: state.currentFolderId === id ? null : state.currentFolderId,
-        }, false, 'deleteNode');
-      },
-
 
       syncWithSites: () => {
         const state = get()
         set({
           bookmarks: syncWithSitesFolder(state.bookmarks),
-          // Сбрасываем выделение на всякий случай, 
-          // так как выбранная ссылка могла быть удалена
-          selectedLinkId: null,
+          selectedNodeIds: [],
           selectedFolderId: null,
           currentFolderId: null,
+          lastMoveSnapshot: null
         }, false, 'syncWithSites')
       },
-
-
-      editingLinkId: null,
 
       setEditingLink: (id) => set({ editingLinkId: id }),
 
@@ -157,57 +141,48 @@ export const useBookmarkStore = create<BookmarkStore>()(
       },
 
       addFolder: (parentId, title) => {
-        if (!title.trim()) return;
-
+        if (!title.trim()) return
         const newFolder: BookmarkNode = {
           type: 'folder',
           id: crypto.randomUUID(),
           title: title.trim(),
           children: [],
-          // Ставим текущую дату в Unix-формате
           addDate: String(Math.floor(Date.now() / 1000)),
-        };
-
+        }
         set(
-          (state) => ({
-            bookmarks: addFolderToTree(state.bookmarks, parentId, newFolder),
-          }),
+          (state) => ({ bookmarks: addFolderToTree(state.bookmarks, parentId, newFolder) }),
           false,
           'addFolder'
-        );
+        )
       },
 
       goToParentLevel: () => {
-        const state = get();
+        const state = get()
         if (state.currentFolderId) {
-          // Если мы внутри папки, ищем её родителя
-          const parent = findParentNode(state.bookmarks, state.currentFolderId);
-          const parentId = parent ? parent.id : null;
-
+          const parent = findParentNode(state.bookmarks, state.currentFolderId)
+          const parentId = parent ? parent.id : null
           set({
             currentFolderId: parentId,
             selectedFolderId: parentId,
-            selectedLinkId: null
-          }, false, 'goToParentLevel');
+            selectedNodeIds: [],
+            lastMoveSnapshot: null
+          }, false, 'goToParentLevel')
         } else {
-          // Если мы на верхнем уровне, просто снимаем выделение
-          set({ selectedFolderId: null }, false, 'clearSelectedFolder');
+          set({ selectedFolderId: null, selectedNodeIds: [], lastMoveSnapshot: null }, false, 'clearSelectedFolder')
         }
       },
 
       applyAISorting: (jsonString) => {
         const state = get()
         const newTree = applyLLMSorting(state.bookmarks, jsonString)
-        
         set({ 
           bookmarks: newTree,
           currentFolderId: null,
           selectedFolderId: null,
-          selectedLinkId: null
+          selectedNodeIds: [],
+          lastMoveSnapshot: null
         }, false, 'applyAISorting')
       },
-
-      
     }),
     { name: 'BookmarkStore' }
   )

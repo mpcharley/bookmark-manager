@@ -424,3 +424,56 @@ export function applyLLMSorting(nodes: BookmarkNode[], jsonString: string): Book
     return nodes;
   }
 }
+
+export function moveNodesToFolder(
+  nodes: BookmarkNode[],
+  nodeIds: string[],
+  targetFolderId: string | null
+): BookmarkNode[] {
+  const idsToMove = new Set(nodeIds);
+  const extractedNodes: BookmarkNode[] = [];
+
+  // 1. Извлекаем узлы
+  function extract(currentNodes: BookmarkNode[]): BookmarkNode[] {
+    return currentNodes
+      .map((node) => {
+        if (idsToMove.has(node.id)) {
+          extractedNodes.push(node);
+          return null;
+        }
+        if (node.type === 'folder') {
+          return { ...node, children: extract(node.children) };
+        }
+        return node;
+      })
+      .filter((n): n is BookmarkNode => n !== null);
+  }
+
+  const treeWithoutNodes = extract(nodes);
+
+  // 2. Если цель — корень
+  if (targetFolderId === null) {
+    return [...treeWithoutNodes, ...extractedNodes];
+  }
+
+  // 3. Если цель — конкретная папка
+  function insert(currentNodes: BookmarkNode[]): BookmarkNode[] {
+    return currentNodes.map((node) => {
+      if (node.type === 'folder') {
+        if (node.id === targetFolderId) {
+          return {
+            ...node,
+            children: [...node.children, ...extractedNodes],
+          };
+        }
+        return {
+          ...node,
+          children: insert(node.children),
+        };
+      }
+      return node;
+    });
+  }
+
+  return insert(treeWithoutNodes);
+}
