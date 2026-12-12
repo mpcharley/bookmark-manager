@@ -1,7 +1,10 @@
 // src/store/bookmarks.ts
+
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
 import type { BookmarkNode } from '@/types/bookmark'
+import { generateId } from '@/lib/uuid';
+
 import {
   findNodeById,
   findParentNode,
@@ -13,25 +16,25 @@ import {
   updateNodeById,
   SITES_FOLDER_ID,
   applyLLMSorting,
-  moveNodesToFolder, // 👈 Импортируем новую функцию
+  moveNodesToFolder,
 } from '@/lib/tree-utils'
 
 type BookmarkStore = {
   bookmarks: BookmarkNode[]
   currentFolderId: string | null
   selectedFolderId: string | null
-  selectedNodeIds: string[] // 👈 Заменили на массив
+  selectedNodeIds: string[]
   editingLinkId: string | null
-  lastMoveSnapshot: BookmarkNode[] | null // 👈 Для Undo
-  
+  lastMoveSnapshot: BookmarkNode[] | null
+
   // Экшены
   setBookmarks: (nodes: BookmarkNode[]) => void
   clearBookmarks: () => void
   setCurrentFolder: (id: string | null) => void
   setSelectedFolder: (id: string | null) => void
-  toggleNodeSelection: (id: string) => void // 👈 Вкл/выкл чекбокс
-  moveSelectedNodes: (targetFolderId: string | null) => void // 👈 Перемещение
-  undoMove: () => void // 👈 Отмена
+  toggleNodeSelection: (id: string) => void 
+  moveSelectedNodes: (targetFolderId: string | null) => void 
+  undoMove: () => void 
   deleteNode: (id: string) => void
   groupByDomains: (sitesName: string, otherSitesName: string) => void
   syncWithSites: () => void
@@ -40,6 +43,7 @@ type BookmarkStore = {
   addFolder: (parentId: string | null, title: string) => void
   goToParentLevel: () => void
   applyAISorting: (jsonString: string) => void
+  setSelectedNodes: (ids: string[]) => void
 }
 
 export const useBookmarkStore = create<BookmarkStore>()(
@@ -54,21 +58,21 @@ export const useBookmarkStore = create<BookmarkStore>()(
 
       setBookmarks: (nodes) => set({ bookmarks: nodes, currentFolderId: null, selectedFolderId: null, selectedNodeIds: [], lastMoveSnapshot: null }),
       clearBookmarks: () => set({ bookmarks: [], currentFolderId: null, selectedFolderId: null, selectedNodeIds: [], lastMoveSnapshot: null }),
-      
-      setCurrentFolder: (id) => set({ 
-        currentFolderId: id, 
-        selectedFolderId: id, 
+
+      setCurrentFolder: (id) => set({
+        currentFolderId: id,
+        selectedFolderId: id,
         selectedNodeIds: [], // Сбрасываем выбор при переходе
-        lastMoveSnapshot: null 
+        lastMoveSnapshot: null
       }),
-      
+
       setSelectedFolder: (id) => set({ selectedFolderId: id }),
 
       toggleNodeSelection: (id) => set((state) => {
         const isSelected = state.selectedNodeIds.includes(id)
         return {
-          selectedNodeIds: isSelected 
-            ? state.selectedNodeIds.filter(x => x !== id) 
+          selectedNodeIds: isSelected
+            ? state.selectedNodeIds.filter(x => x !== id)
             : [...state.selectedNodeIds, id],
           lastMoveSnapshot: null, // Любое новое действие стирает историю Undo
         }
@@ -77,10 +81,10 @@ export const useBookmarkStore = create<BookmarkStore>()(
       moveSelectedNodes: (targetFolderId) => {
         const state = get()
         if (state.selectedNodeIds.length === 0) return
-        
+
         const snapshot = structuredClone(state.bookmarks) // Сохраняем копию для Undo
         const newBookmarks = moveNodesToFolder(state.bookmarks, state.selectedNodeIds, targetFolderId)
-        
+
         set({
           bookmarks: newBookmarks,
           selectedNodeIds: [], // Очищаем выбор после перемещения
@@ -144,7 +148,7 @@ export const useBookmarkStore = create<BookmarkStore>()(
         if (!title.trim()) return
         const newFolder: BookmarkNode = {
           type: 'folder',
-          id: crypto.randomUUID(),
+          id: generateId(),
           title: title.trim(),
           children: [],
           addDate: String(Math.floor(Date.now() / 1000)),
@@ -175,7 +179,7 @@ export const useBookmarkStore = create<BookmarkStore>()(
       applyAISorting: (jsonString) => {
         const state = get()
         const newTree = applyLLMSorting(state.bookmarks, jsonString)
-        set({ 
+        set({
           bookmarks: newTree,
           currentFolderId: null,
           selectedFolderId: null,
@@ -183,6 +187,11 @@ export const useBookmarkStore = create<BookmarkStore>()(
           lastMoveSnapshot: null
         }, false, 'applyAISorting')
       },
+
+      setSelectedNodes: (ids) => set({
+        selectedNodeIds: ids,
+        lastMoveSnapshot: null // Сбрасываем Undo при новом выборе
+      }),
     }),
     { name: 'BookmarkStore' }
   )

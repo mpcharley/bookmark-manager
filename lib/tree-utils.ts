@@ -1,6 +1,7 @@
 // src/lib/tree-utils.ts
 
 import { BookmarkNode, BookmarkLink } from '@/types/bookmark'
+import { generateId } from './uuid';
 
 export const SITES_FOLDER_ID = 'sites-folder-id'
 
@@ -200,7 +201,7 @@ export function groupLinksByDomain(
     }
     const newLink = {
       ...link,
-      id: crypto.randomUUID(),
+      id: generateId(),
     }
     domainMap.get(domain)!.push(newLink)
   }
@@ -211,7 +212,7 @@ export function groupLinksByDomain(
   for (const domain of sortedDomains) {
     domainFolders.push({
       type: 'folder',
-      id: crypto.randomUUID(),
+      id: generateId(),
       title: domain,
       children: domainMap.get(domain)!,
     })
@@ -381,7 +382,7 @@ export function applyLLMSorting(nodes: BookmarkNode[], jsonString: string): Book
         
         // Если домен ссылки есть в списке этой категории
         if (domain && domains.includes(domain)) {
-          folderLinks.push({ ...link, id: crypto.randomUUID() }); // Клонируем с новым ID
+          folderLinks.push({ ...link, id: generateId() }); // Клонируем с новым ID
           categorizedLinks.add(link.id); // Помечаем, что ссылка использована
         }
       }
@@ -389,7 +390,7 @@ export function applyLLMSorting(nodes: BookmarkNode[], jsonString: string): Book
       if (folderLinks.length > 0) {
         newRootFolders.push({
           type: 'folder',
-          id: crypto.randomUUID(),
+          id: generateId(),
           title: folderName,
           children: folderLinks,
         });
@@ -399,12 +400,12 @@ export function applyLLMSorting(nodes: BookmarkNode[], jsonString: string): Book
     // Все ссылки, которые LLM не распределил, кидаем в папку "Разное" (Other)
     const uncategorizedLinks = allLinks
       .filter(link => !categorizedLinks.has(link.id))
-      .map(link => ({ ...link, id: crypto.randomUUID() }));
+      .map(link => ({ ...link, id: generateId() }));
 
     if (uncategorizedLinks.length > 0) {
       newRootFolders.push({
         type: 'folder',
-        id: crypto.randomUUID(),
+        id: generateId(),
         title: 'Разное',
         children: uncategorizedLinks,
       });
@@ -413,7 +414,7 @@ export function applyLLMSorting(nodes: BookmarkNode[], jsonString: string): Book
     // Возвращаем новую корневую папку (или заменяем всё дерево)
     return [{
       type: 'folder',
-      id: crypto.randomUUID(),
+      id: generateId(),
       title: 'AI Категории',
       children: newRootFolders,
     }];

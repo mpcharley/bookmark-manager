@@ -19,17 +19,17 @@ export default function ListItem({ children, isActive, onClick, onEdit, onDelete
   const { t } = useTranslation()
 
   return (
-    <li className={`group flex items-center rounded transition-colors ${isActive ? 'bg-accent-bg' : 'hover:bg-surface-hover'
+    <li className={`group flex items-center rounded border-b border-border transition-colors ${isActive ? 'bg-accent-bg' : 'hover:bg-surface-hover'
       } ${className}`}>
 
-      <button
+      <div
         onClick={onClick}
-        className={`flex-1 text-left px-3 py-3 md:px-2 md:py-1.5 text-sm flex items-center gap-2 truncate ${
+        className={`flex-1 text-left px-3 py-5 md:px-2 md:py-1.5 text-sm flex items-center gap-2 truncate cursor-pointer ${
           isActive ? 'text-foreground font-medium' : 'text-foreground'
         }`}
       >
         {children}
-      </button>
+      </div>
       
       <div className="flex items-center pr-2 md:pr-1 gap-1 shrink-0">
         {onAdd && (
