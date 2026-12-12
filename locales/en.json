@@ -56,5 +56,7 @@
   "Элементы успешно перемещены": "Items moved successfully",
   "Отменить действие": "Undo action",
   "Выберите элементы во втором столбце для перемещения": "Select items in the second column to move",
-  "Переместить в...": "Move to..."
+  "Переместить в...": "Move to...",
+  "Выбрать все": "Select all",
+  "Снять выделение": "Deselect all"
 }

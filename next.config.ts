@@ -18,6 +18,7 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  allowedDevOrigins: [process.env.LOCAL_IP ?? ""],
 };
 
 export default nextConfig;

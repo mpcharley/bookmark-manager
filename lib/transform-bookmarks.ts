@@ -1,5 +1,6 @@
 // src/lib/transform-bookmarks.ts
 import { BookmarkNode } from '@/types/bookmark'
+import { generateId } from './uuid';
 
 export function transformBookmarks(htmlString: string): BookmarkNode[] {
   const parser = new DOMParser()
@@ -26,7 +27,7 @@ function parseDl(dlElement: Element): BookmarkNode[] {
       // Это ссылка
       nodes.push({
         type: 'link',
-        id: crypto.randomUUID(),
+        id: generateId(),
         title: a.textContent || 'Без названия',
         url: a.getAttribute('HREF') || '',
         addDate: a.getAttribute('ADD_DATE') || undefined,
@@ -36,7 +37,7 @@ function parseDl(dlElement: Element): BookmarkNode[] {
       // Это папка
       nodes.push({
         type: 'folder',
-        id: crypto.randomUUID(),
+        id: generateId(),
         title: h3.textContent || 'Без названия',
         addDate: h3.getAttribute('ADD_DATE') || undefined,
         lastModified: h3.getAttribute('LAST_MODIFIED') || undefined,
